@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111111"/>
+      <stop offset="1" stop-color="#2a2f1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg)"/>
+  <circle cx="200" cy="190" r="70" fill="none" stroke="#a3e635" stroke-width="2" opacity="0.65"/>
+  <circle cx="200" cy="165" r="26" fill="#a3e635" opacity="0.85"/>
+  <path d="M150 232 q50 -42 100 0 v16 h-100 z" fill="#a3e635" opacity="0.85"/>
+  <text x="200" y="330" text-anchor="middle" font-family="monospace" font-size="40" font-weight="bold" fill="#a3e635" letter-spacing="6">VB</text>
+  <text x="200" y="368" text-anchor="middle" font-family="monospace" font-size="13" fill="#fafaf5" opacity="0.55" letter-spacing="3">VIVEK BISHT</text>
+  <text x="200" y="392" text-anchor="middle" font-family="monospace" font-size="10" fill="#fafaf5" opacity="0.35" letter-spacing="2">ADD YOUR PHOTO HERE</text>
+</svg>

@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Design tokens — mountain world
+   ============================================================ */
+:root {
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  --forest: #17362b;
+  --forest-700: #24483a;
+  --cream: #f5f2e8;
+  --horizon: #e3eee6;
+  --mint: #bfe3d0;
+  --turquoise: #7fcfca;
+  --sage: #9cb89f;
+
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background-color: var(--horizon);
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--horizon);
+  color: var(--forest);
+  margin: 0;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+  color: inherit;
+}
+
+:where(.font-mono, code, pre, kbd, samp) {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background-color: var(--turquoise);
+  color: var(--forest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Named text styles (landing-page-design B1)
+   ============================================================ */
+@layer components {
+  .heading-1 { @apply text-6xl font-semibold tracking-tight; }
+  .heading-2 { @apply text-5xl font-semibold tracking-tight; }
+  .heading-3 { @apply text-4xl font-semibold tracking-tight; }
+  .heading-4 { @apply text-3xl font-semibold tracking-tight; }
+  .heading-5 { @apply text-2xl font-semibold; }
+  .heading-6 { @apply text-xl font-semibold; }
+
+  .title-1 { @apply text-xl font-medium; }
+  .title-2 { @apply text-lg font-medium; }
+  .title-3 { @apply text-base font-medium; }
+  .title-4 { @apply text-sm font-medium; }
+  .title-5 { @apply text-xs font-medium; }
+
+  .body-1 { @apply text-base font-semibold; }
+  .body-2 { @apply text-base font-medium; }
+  .body-3 { @apply text-base font-normal; }
+  .body-4 { @apply text-sm font-semibold; }
+  .body-5 { @apply text-sm font-medium; }
+  .body-6 { @apply text-sm font-normal; }
+  /* Body 7: lead paragraph */
+  .body-7 { @apply text-lg font-normal; }
+
+  .button-lg { @apply text-lg font-semibold; }
+  .button-md { @apply text-base font-semibold; }
+  .button-sm { @apply text-sm font-semibold; }
+  .button-xsm { @apply text-xs font-semibold; }
+
+  .caption-1 { @apply text-sm font-medium; }
+  .caption-2 { @apply text-sm font-normal; }
+  .caption-3 { @apply text-xs font-semibold; }
+  .caption-4 { @apply text-xs font-medium; }
+  .caption-5 { @apply text-xs font-normal; }
+  /* Caption 6: uppercase mono label for chapter numbers and HUD data */
+  .caption-6 { @apply font-mono text-xs font-medium uppercase tracking-[0.18em]; }
+
+  /* Display: oversized hero name (Heading 1 family, scaled up the type ladder) */
+  .display-1 { @apply text-6xl font-bold uppercase tracking-tight sm:text-8xl lg:text-9xl; }
+
+  /* Buttons */
+  .btn-primary {
+    @apply button-md inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 text-cream
+      transition-[transform,background-color] duration-300 ease-base
+      hover:bg-forest-700 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply button-md inline-flex items-center gap-2 rounded-full border border-forest/25 px-6 py-3 text-forest
+      bg-cream/40 backdrop-blur-sm
+      transition-[transform,background-color,border-color] duration-300 ease-base
+      hover:bg-cream/80 hover:border-forest/50 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98];
+  }
+
+  /* Translucent reading surface over the 3D world */
+  .glass {
+    @apply bg-cream/70 backdrop-blur-md border border-forest/10;
+  }
+}
+
+/* ============================================================
+   Scroll reveal primitive (B7): rise 32px + fade, once
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition:
+    opacity 0.7s var(--ease-base),
+    transform 0.7s var(--ease-base);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10000;
+  transform: translateY(-160%);
+  transition: transform 0.3s var(--ease-base);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ============================================================
+   Lenis
+   ============================================================ */
+html.lenis,
+html.lenis body {
+  height: auto;
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ============================================================
+   Shared keyframes
+   ============================================================ */
+@keyframes marquee-scroll-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marquee-scroll-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cue-line {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ============================================================
+   Reduced motion: movement becomes a plain opacity change
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    transform: none;
+    transition: opacity 0.4s linear;
+  }
+}
