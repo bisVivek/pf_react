@@ -10,7 +10,7 @@ import { TOOLKIT } from '../data/journeyContent';
 */
 const ToolkitSection = memo(function ToolkitSection() {
   return (
-    <section id="toolkit-section" className="relative px-6 py-32 md:px-16 md:py-40">
+    <section id="toolkit-section" data-nav-theme="light" className="relative px-6 py-32 md:px-16 md:py-40">
       <div className="max-w-xl rounded-3xl bg-cream/60 p-6 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
         <Reveal>
           <p className="caption-6 text-forest-500">05 · My toolkit</p>

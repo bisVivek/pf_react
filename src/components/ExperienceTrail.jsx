@@ -1,7 +1,8 @@
 import { memo, useEffect, useId, useRef, useState } from 'react';
 import Reveal from '../utils/Reveal';
+import CountUp from '../utils/CountUp';
 import { loadScrollTrigger, prefersReducedMotion } from '../utils/motion';
-import { CAMPS } from '../data/journeyContent';
+import { CAMPS, STATS } from '../data/journeyContent';
 
 /*
   03 · The experience
@@ -126,10 +127,10 @@ const ExperienceTrail = memo(function ExperienceTrail() {
   }, []);
 
   return (
-    <section ref={rootRef} id="experience-section" className="relative px-6 py-32 md:px-16 md:py-40">
+    <section ref={rootRef} id="experience-section" data-nav-theme="light" className="relative px-6 py-32 md:px-16 md:py-40">
       <div className="max-w-xl rounded-3xl bg-cream/60 p-6 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
         <Reveal>
-          <p className="caption-6 text-forest-500">03 · The experience</p>
+          <p className="caption-6 text-forest-500">04 · The experience</p>
         </Reveal>
         <Reveal delay={80}>
           <h2 className="heading-3 mt-6 text-forest md:heading-2">The trail so far</h2>
@@ -140,6 +141,20 @@ const ExperienceTrail = memo(function ExperienceTrail() {
           </p>
         </Reveal>
       </div>
+
+      <ul className="mt-12 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4">
+        {STATS.map((stat, i) => (
+          <Reveal as="li" key={stat.label} delay={i * 80} className="glass rounded-2xl p-6">
+            <CountUp
+              value={stat.value}
+              decimals={stat.decimals ?? 0}
+              suffix={stat.suffix ?? ''}
+              className="heading-3 block tabular-nums text-forest"
+            />
+            <span className="caption-2 mt-2 block text-forest/70">{stat.label}</span>
+          </Reveal>
+        ))}
+      </ul>
 
       <ol data-trail className="relative mt-16 max-w-2xl">
         <span className="absolute bottom-0 left-4 top-1 w-px bg-forest/15 md:left-6" aria-hidden="true" />

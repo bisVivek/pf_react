@@ -40,15 +40,21 @@ export default function CameraRig({ tier, animate = true }) {
     const lx = compact ? 0.3 : 1;
     const stops = workStops(tier);
 
+    const first = stops[0];
+
     /* [t, position, look] — chapters start at whole numbers. */
     const keys = [
       { t: 0.0, pos: [0, 2.3, 19.5], look: [0, 4.4, 0] }, //            01 at the water, facing the stone
-      { t: 0.6, pos: [5.5 * sx, 5.2, 16.5], look: [0, 5.6, 0] }, //     leaving: arc sideways while rising
-      { t: 1.0, pos: [-1.2 * sx, 13.6, 9.6], look: [1.6 * lx, 12.6, -4] }, // 02 above the cloud sea
-      { t: 2.0, pos: [1.6 * sx, 14.6, 8.6], look: [2.6 * lx, 12.9, -4] }, //  03 the experience ridge
-      { t: 2.6, pos: [3.4 * sx, 15.4, 10.5], look: [2.0 * lx, 13.2, -4] },
-      { t: 3.0, pos: [10, 16.4, 24], look: [8, 14.8, 14] }, //          flying out to the archipelago
-      ...stops.map((s) => ({ t: s.t, pos: s.camera.toArray(), look: s.look.toArray() })),
+      { t: 0.72, pos: [0, 3.6, 8.2], look: [0, 5.6, 0] }, //            push in toward the stone, then black
+      { t: 1.0, pos: [0, 4.4, 6.4], look: [0, 6.0, 0] }, //             02 about: canvas hidden behind the story
+      {
+        t: 1.95, //                                                    arrive at the first island while hidden
+        pos: first.camera.clone().add(new THREE.Vector3(0, 0.6, 0)).toArray(),
+        look: first.look.toArray(),
+      },
+      ...stops.map((s) => ({ t: s.t, pos: s.camera.toArray(), look: s.look.toArray() })), // 03 the archipelago
+      { t: 3.05, pos: [1.6 * sx, 14.6, 8.6], look: [2.6 * lx, 12.9, -4] }, // 04 the experience ridge
+      { t: 3.6, pos: [3.4 * sx, 15.4, 10.5], look: [2.0 * lx, 13.2, -4] },
       { t: 4.0, pos: [-0.5 * sx, 20, 9], look: [5.4 * lx, 12.2, -5.5] }, // 05 the lattice from above
       { t: 5.0, pos: [0, 7.2, 30], look: [0, 4.2, 0] }, //              06 descending into golden hour
       { t: 6.0, pos: [-4, 9.4, 40], look: [0, 4.0, 0] }, //             final pull back, sun to the side
@@ -66,6 +72,12 @@ export default function CameraRig({ tier, animate = true }) {
   useFrame((frame, delta) => {
     const s = state.current;
     const dt = Math.min(delta, 0.05);
+
+    // After a pause (covered chapter, hidden tab) jump straight to the scroll position.
+    if (delta > 0.3) {
+      s.t = journey.t;
+      s.lastT = journey.t;
+    }
 
     const follow = animate ? 1 - Math.exp(-dt * 2.6) : 1;
     s.t += (journey.t - s.t) * follow;

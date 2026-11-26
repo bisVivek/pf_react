@@ -6,12 +6,12 @@
    ───────────────────────────────────────────────────────────── */
 
 export const CHAPTERS = [
-  { n: '01', label: 'The beginning', elementId: 'hero-section' },
-  { n: '02', label: 'The journey', elementId: 'journey-section' },
-  { n: '03', label: 'The experience', elementId: 'experience-section' },
-  { n: '04', label: 'Selected work', elementId: 'project-section' },
-  { n: '05', label: 'My toolkit', elementId: 'toolkit-section' },
-  { n: '06', label: 'The destination', elementId: 'contact-section' },
+  { n: '01', label: 'The beginning', short: 'Home', elementId: 'hero-section' },
+  { n: '02', label: 'About', short: 'About', elementId: 'about-section' },
+  { n: '03', label: 'Selected work', short: 'Work', elementId: 'project-section' },
+  { n: '04', label: 'The experience', short: 'Experience', elementId: 'experience-section' },
+  { n: '05', label: 'My toolkit', short: 'Toolkit', elementId: 'toolkit-section' },
+  { n: '06', label: 'The destination', short: 'Contact', elementId: 'contact-section' },
 ];
 
 export const journey = {
@@ -58,6 +58,14 @@ export function setCovered(value) {
   emit('covered', value);
 }
 
+/** The bottom nav bar steps aside while the hero pushes into the world. */
+let navHidden = false;
+export function setNavHidden(value) {
+  if (value === navHidden) return;
+  navHidden = value;
+  emit('navHidden', value);
+}
+
 export function markWorldReady() {
   if (journey.worldReady) return;
   journey.worldReady = true;
@@ -92,13 +100,14 @@ export function piecewise(t, keys) {
 
 /*
   Particle formations, in the order they appear:
-  0 motes · 1 terrain · 2 waves · 3 ridge · 4 motes (archipelago)
-  5 geometric lattice · 6 glowing trails · 7 motes
+  0 motes · 1 archipelago halos · 2 ridge · 3 lattice · 4 trails · 5 motes
   Keys are [journey t, formation]; chapters start at whole numbers.
+  Chapter 1 (About) covers the canvas, so the jump to the archipelago
+  happens out of sight.
 */
 const MORPH_KEYS = [
-  [0, 0], [0.55, 0], [0.98, 1], [1.42, 1], [1.8, 2], [1.95, 2], [2.2, 3], [2.85, 3],
-  [3.1, 4], [3.88, 4], [4.1, 5], [4.62, 5], [5.05, 6], [5.75, 6], [6, 7],
+  [0, 0], [1.1, 0], [1.9, 1], [2.88, 1], [3.15, 2], [3.8, 2],
+  [4.1, 3], [4.62, 3], [5.05, 4], [5.75, 4], [6, 5],
 ];
 
 export function particleMorph(t) {

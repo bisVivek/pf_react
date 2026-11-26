@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { WORLD } from './palette';
-import { journey, markWorldReady } from './journey';
+import { journey, markWorldReady, on } from './journey';
 import { getTier, prefersReducedMotion, TIER_SETTINGS } from './device';
 import Sky from './world/Sky';
 import Water from './world/Water';
@@ -58,6 +58,10 @@ export default function WorldCanvas() {
   const settings = TIER_SETTINGS[tier];
   const reduce = useMemo(prefersReducedMotion, []);
   const shadows = tier === 'high' && !reduce;
+  const [covered, setCovered] = useState(journey.covered);
+
+  /* Pause rendering while the About story fully covers the world. */
+  useEffect(() => on('covered', setCovered), []);
 
   /* Pointer drives parallax and particle repulsion on fine pointers only. */
   useEffect(() => {
@@ -87,7 +91,7 @@ export default function WorldCanvas() {
         flat
         shadows={shadows}
         dpr={settings.dpr}
-        frameloop={reduce ? 'demand' : 'always'}
+        frameloop={covered ? 'never' : reduce ? 'demand' : 'always'}
         gl={{ antialias: settings.antialias, powerPreference: 'high-performance', alpha: false, stencil: false }}
         camera={{ fov: settings.fov, near: 0.1, far: 420, position: [0, 3.2, 38] }}
         onCreated={({ scene, gl }) => {

@@ -4,18 +4,73 @@ import { scrollToTarget } from '../utils/motion';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 
 /*
-  Minimal navigation: a floating translucent pill with the current
-  chapter (animated swap) and a menu toggle that morphs into a close
-  icon; a chapter rail on the right edge for large screens; a full
-  height menu panel whose links arrive one after another.
+  Bottom nav bar: logomark, the current section's name and a menu
+  toggle. It reads the surface behind it (the nearest data-nav-theme
+  under its center) and switches between a dark and a light skin, so
+  it stays legible over the world, the dark stage and cream panels.
+  It steps aside while the hero pushes into the world.
 */
+
+function PeaksMark({ className = '' }) {
+  return (
+    <svg viewBox="0 0 40 24" className={className} aria-hidden="true">
+      <path d="M2 22 L13 6 L20 15 L26 8 L38 22 Z" fill="currentColor" />
+      <path d="M13 6 L16.5 11 L13 10 L10 12 Z" fill="currentColor" opacity="0.35" />
+    </svg>
+  );
+}
+
 const SiteNav = memo(function SiteNav({ visible }) {
   const [chapter, setChapter] = useState(journey.chapter);
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [theme, setTheme] = useState('light');
+  const barRef = useRef(null);
   const firstLinkRef = useRef(null);
   const toggleRef = useRef(null);
 
   useEffect(() => on('chapter', setChapter), []);
+  useEffect(() => on('navHidden', setHidden), []);
+
+  /* Sample the surface under the bar's center, a few times a second while scrolling. */
+  useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    const sample = () => {
+      raf = 0;
+      const bar = barRef.current;
+      if (!bar) return;
+      const rect = bar.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const stack = document.elementsFromPoint(x, y);
+      for (const el of stack) {
+        if (bar.contains(el)) continue;
+        const holder = el.closest('[data-nav-theme]');
+        if (holder) {
+          setTheme(holder.getAttribute('data-nav-theme'));
+          return;
+        }
+      }
+      setTheme('light');
+    };
+    const onScroll = () => {
+      const now = performance.now();
+      if (raf || now - last < 90) return;
+      last = now;
+      raf = requestAnimationFrame(sample);
+    };
+    sample();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    const settle = setInterval(sample, 600);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      clearInterval(settle);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -40,11 +95,14 @@ const SiteNav = memo(function SiteNav({ visible }) {
       scrollToTarget(0, 2);
       return;
     }
-    // Let the panel release the scroll lock before travelling.
     requestAnimationFrame(() => scrollToTarget(document.getElementById(CHAPTERS[index].elementId), 2));
   };
 
-  const current = CHAPTERS[chapter];
+  const dark = theme === 'dark' && !open;
+  const shown = visible && (!hidden || open);
+  const skin = dark
+    ? 'border-white/10 bg-[#0d1311]/80 text-cream shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
+    : 'border-forest/10 bg-cream/80 text-forest shadow-[0_20px_50px_rgba(23,54,43,0.14)]';
 
   return (
     <>
@@ -53,27 +111,35 @@ const SiteNav = memo(function SiteNav({ visible }) {
         @media (prefers-reduced-motion: reduce) { .nav-label { animation: none !important; } }
       `}</style>
 
-      {/* The hero chapter has its own corner HUD; the pill arrives once the climb starts. */}
       <nav
-        aria-label="Chapters"
-        className={`fixed inset-x-0 top-4 z-50 flex justify-center px-4 transition-[opacity,transform] duration-700 ease-base ${
-          visible && (chapter > 0 || open) ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-4 opacity-0'
+        aria-label="Site"
+        className={`pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 transition-[opacity,transform] duration-700 ease-base md:bottom-7 ${
+          shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
         }`}
       >
-        <div className="flex items-center gap-3 rounded-full border border-forest/10 bg-cream/70 py-1.5 pl-4 pr-1.5 shadow-[0_8px_30px_rgba(23,54,43,0.08)] backdrop-blur-md">
-          <button type="button" onClick={() => go(0)} className="title-4 whitespace-nowrap text-forest">
-            Vivek Bisht
+        <div
+          ref={barRef}
+          className={`pointer-events-auto grid h-16 w-full max-w-[680px] grid-cols-[auto_1fr_auto] items-center border backdrop-blur-xl transition-[background-color,border-color,color,box-shadow] duration-500 ease-base ${skin}`}
+        >
+          <button
+            type="button"
+            onClick={() => go(0)}
+            aria-label="Back to the beginning"
+            className="flex h-full items-center px-5 transition-opacity duration-300 ease-base hover:opacity-70"
+          >
+            <PeaksMark className="h-5 w-9" />
           </button>
-          <span className="h-4 w-px bg-forest/15" aria-hidden="true" />
-          <span className="relative hidden h-4 w-52 overflow-hidden sm:block" aria-live="polite">
+
+          <span className="relative flex h-5 items-center justify-center overflow-hidden" aria-live="polite">
             <span
               key={chapter}
-              className="nav-label caption-6 absolute inset-0 truncate text-forest-700"
+              className="nav-label title-4 uppercase tracking-[0.08em]"
               style={{ animation: 'nav-label-in 0.5s cubic-bezier(0.22,1,0.36,1) both' }}
             >
-              {current.n} · {current.label}
+              {CHAPTERS[chapter].short}
             </span>
           </span>
+
           <button
             ref={toggleRef}
             type="button"
@@ -81,58 +147,25 @@ const SiteNav = memo(function SiteNav({ visible }) {
             aria-controls="site-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((v) => !v)}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-forest text-cream transition-[transform,background-color] duration-300 ease-base hover:bg-forest-700 active:scale-[0.96]"
+            className="relative flex h-full w-16 items-center justify-center transition-opacity duration-300 ease-base hover:opacity-70"
           >
             <span
-              className="absolute h-px w-4 bg-current transition-transform duration-500 ease-base"
-              style={{ transform: open ? 'rotate(45deg)' : 'translateY(-3px)' }}
+              className="absolute h-px w-8 bg-current transition-transform duration-500 ease-base"
+              style={{ transform: open ? 'rotate(45deg)' : 'translateY(-4px)' }}
             />
             <span
-              className="absolute h-px w-4 bg-current transition-transform duration-500 ease-base"
-              style={{ transform: open ? 'rotate(-45deg)' : 'translateY(3px)' }}
+              className="absolute h-px w-8 bg-current transition-transform duration-500 ease-base"
+              style={{ transform: open ? 'rotate(-45deg)' : 'translateY(4px)' }}
             />
           </button>
         </div>
       </nav>
 
-      {/* Chapter rail (large screens), hidden while the work section shows its own rail */}
-      <ol
-        aria-label="Chapter progress"
-        className={`fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-4 transition-opacity duration-500 ease-base lg:flex ${
-          visible && chapter !== 3 ? 'opacity-100' : 'pointer-events-none opacity-0'
-        }`}
-      >
-        {CHAPTERS.map((ch, i) => (
-          <li key={ch.n}>
-            <button
-              type="button"
-              onClick={() => go(i)}
-              aria-current={i === chapter ? 'step' : undefined}
-              aria-label={`${ch.n} ${ch.label}`}
-              className="group flex items-center gap-8 py-1"
-            >
-              <span
-                className={`caption-6 text-forest-700 transition-[opacity,transform] duration-300 ease-base ${
-                  i === chapter ? 'opacity-100' : 'translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
-                }`}
-              >
-                {ch.label}
-              </span>
-              <span
-                className={`block h-px w-6 origin-right transition-[transform,background-color] duration-500 ease-base ${
-                  i === chapter ? 'scale-x-[1.8] bg-forest' : 'bg-forest/30 group-hover:bg-forest/60'
-                }`}
-              />
-            </button>
-          </li>
-        ))}
-      </ol>
-
       {/* Full height menu */}
       <div
         id="site-menu"
         inert={!open}
-        className={`fixed inset-0 z-[45] flex flex-col justify-center bg-cream/95 px-8 backdrop-blur-xl transition-opacity duration-500 ease-base md:px-24 ${
+        className={`fixed inset-0 z-[45] flex flex-col justify-center bg-cream/95 px-8 pb-24 backdrop-blur-xl transition-opacity duration-500 ease-base md:px-24 ${
           open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >

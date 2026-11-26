@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CHAPTERS, journey, requestFrame, setChapter } from '../three/journey';
+import { CHAPTERS, journey, requestFrame, setChapter, setCovered } from '../three/journey';
 import { loadScrollTrigger } from '../utils/motion';
 
 /*
@@ -38,6 +38,19 @@ export default function useJourneyScroll(enabled) {
         );
       });
 
+      // The About story is opaque while pinned: pause WebGL behind it.
+      const about = document.getElementById('about-section');
+      if (about) {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: about,
+            start: 'top top',
+            end: 'bottom bottom',
+            onToggle: (self) => setCovered(self.isActive),
+          })
+        );
+      }
+
       ScrollTrigger.refresh();
     });
 
@@ -48,6 +61,7 @@ export default function useJourneyScroll(enabled) {
       cancelled = true;
       window.removeEventListener('load', onLoad);
       triggers.forEach((t) => t.kill());
+      setCovered(false);
     };
   }, [enabled]);
 }

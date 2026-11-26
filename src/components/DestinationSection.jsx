@@ -18,7 +18,7 @@ const DestinationSection = memo(function DestinationSection() {
   ].filter(Boolean);
 
   return (
-    <section id="contact-section" className="relative flex min-h-[160vh] flex-col px-6 pb-24 pt-32 md:px-16 md:pt-40">
+    <section id="contact-section" data-nav-theme="light" className="relative flex min-h-[160vh] flex-col px-6 pb-32 pt-32 md:px-16 md:pt-40">
       <div className="max-w-[680px] rounded-3xl bg-cream/70 p-6 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
         <Reveal>
           <p className="caption-6 text-forest-500">06 · The destination</p>

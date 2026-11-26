@@ -467,7 +467,7 @@ const ChatWidget = ({ isOpen: controlledIsOpen, onOpenChange }) => {
 
     // ─── RENDER ──────────────────────────────────────────────────
     return (
-        <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-[100] flex flex-col items-end pointer-events-auto font-mono text-sm">
+        <div className="fixed bottom-24 right-4 md:right-6 lg:bottom-7 z-[100] flex flex-col items-end pointer-events-auto font-mono text-sm">
 
             {/* Chat Window */}
             {isOpen && (

@@ -11,9 +11,9 @@ import { smoothstep } from './journey';
 
 const KEYS = [
   { t: 0.0, skyTop: '#a9dbd0', horizon: '#f0ead8', sun: '#ffdcaa', sunIntensity: 1.6, sunDir: [-0.6, 0.42, -0.4], glow: 0.42, hemiSky: '#f4f4e6', hemiGround: '#84b6a3', hemi: 1.25, mist: 0.9 },
-  { t: 0.95, skyTop: '#93d2cc', horizon: '#e7f2ec', sun: '#fff5e4', sunIntensity: 1.9, sunDir: [0.25, 0.8, 0.45], glow: 0.16, hemiSky: '#eefaf3', hemiGround: '#7fb5a5', hemi: 1.35, mist: 0.45 },
-  { t: 1.95, skyTop: '#84c4ca', horizon: '#e0eeee', sun: '#f4faff', sunIntensity: 1.8, sunDir: [0.5, 0.7, -0.3], glow: 0.14, hemiSky: '#eaf6f6', hemiGround: '#7aaea6', hemi: 1.35, mist: 0.4 },
-  { t: 2.95, skyTop: '#9fd6cd', horizon: '#e6f0e6', sun: '#fff3dc', sunIntensity: 1.8, sunDir: [0.35, 0.6, 0.5], glow: 0.2, hemiSky: '#eefaf3', hemiGround: '#7fb5a5', hemi: 1.35, mist: 0.5 },
+  { t: 0.7, skyTop: '#a9dbd0', horizon: '#f0ead8', sun: '#ffdcaa', sunIntensity: 1.6, sunDir: [-0.6, 0.42, -0.4], glow: 0.42, hemiSky: '#f4f4e6', hemiGround: '#84b6a3', hemi: 1.25, mist: 0.9 },
+  { t: 1.95, skyTop: '#93d2cc', horizon: '#e7f2ec', sun: '#fff5e4', sunIntensity: 1.9, sunDir: [0.25, 0.8, 0.45], glow: 0.16, hemiSky: '#eefaf3', hemiGround: '#7fb5a5', hemi: 1.35, mist: 0.45 },
+  { t: 2.95, skyTop: '#84c4ca', horizon: '#e0eeee', sun: '#f4faff', sunIntensity: 1.8, sunDir: [0.5, 0.7, -0.3], glow: 0.14, hemiSky: '#eaf6f6', hemiGround: '#7aaea6', hemi: 1.35, mist: 0.4 },
   { t: 3.95, skyTop: '#7fcfca', horizon: '#e9f5f0', sun: '#ffffff', sunIntensity: 1.9, sunDir: [0.2, 0.85, 0.3], glow: 0.15, hemiSky: '#f0fbf7', hemiGround: '#7fb5a5', hemi: 1.4, mist: 0.4 },
   { t: 5.0, skyTop: '#b6d6c6', horizon: '#f5dcc0', sun: '#ffc78a', sunIntensity: 1.55, sunDir: [0.72, 0.2, -0.62], glow: 0.55, hemiSky: '#fbe6cf', hemiGround: '#7fae9c', hemi: 1.15, mist: 1.0 },
   { t: 6.0, skyTop: '#b0cfc0', horizon: '#f2cda9', sun: '#ffb574', sunIntensity: 1.4, sunDir: [0.78, 0.12, -0.6], glow: 0.65, hemiSky: '#f9dfc4', hemiGround: '#78a796', hemi: 1.05, mist: 1.0 },

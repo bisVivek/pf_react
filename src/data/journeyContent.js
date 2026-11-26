@@ -9,6 +9,32 @@ export const HERO = {
   location: 'Dehradun, India',
 };
 
+/*
+  The About card: one flowing sentence with small media tiles set
+  between the words. `tile` entries reference a project slug for its
+  thumbnail, or 'world' for the miniature mountain scene.
+*/
+export const ABOUT_FLOW = {
+  intro: "Hi, nice to meet you. I'm",
+  pieces: [
+    { tile: 'world', large: true },
+    { text: 'Vivek, a Flutter developer based in Dehradun with over two and a half years' },
+    { tile: 'zofanso' },
+    { text: 'of building apps for Android, iOS, Web and even Wear OS' },
+    { tile: 'padelmagic' },
+    { text: 'Along the way I have shipped 50+ apps to the App Store and 150+ to the Play Store' },
+    { tile: 'erizo' },
+    { text: 'and today I build cross platform apps at Pearl Organisation' },
+    { tile: 'shift-fiji' },
+  ],
+};
+
+export const WORK_INTRO = {
+  label: '03 · Selected work',
+  heading: 'On the build.',
+  sub: 'Some of that work, from marketplaces to a smartwatch.',
+};
+
 export const STORY = {
   headingLines: ['One codebase.', 'Every screen people carry.'],
   paragraphs: [

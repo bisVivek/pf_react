@@ -33,9 +33,10 @@ export function ridgeHeight(x, layer) {
 export const ridgeScale = (width) => 16 / (width * 1.35);
 
 /* ── Project archipelago ───────────────────────────────────── */
-/* Aligned with the DOM: project i is active for wrapper progress
-   (i/4 .. (i+1)/4), so each camera stop sits at the segment center. */
-export const WORK_T = [3.125, 3.375, 3.625, 3.875];
+/* Aligned with the DOM: the pinned span of the work wrapper maps to
+   t = 2.1 .. 2.9, and project i owns a quarter of it, so each camera
+   stop sits at the center of its quarter. */
+export const WORK_T = [2.2, 2.4, 2.6, 2.8];
 
 export function workStops(tier) {
   const compact = tier === 'low';

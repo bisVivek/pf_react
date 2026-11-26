@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { journey, particleMorph } from '../journey';
 import { formationFrame, ridgeHeight, ridgeScale, RIDGE_Z, workStops } from '../formation';
-import { fbm, seeded } from './geometry';
+import { seeded } from './geometry';
 
 /*
   GPU particle system. Each particle carries its place in every
@@ -11,13 +11,11 @@ import { fbm, seeded } from './geometry';
   morphing costs nothing on the CPU.
 
     0 motes        drifting light over the hero water
-    1 terrain      a flowing dotted landscape      (The journey)
-    2 waves        a rolling sheet                 (journey → experience)
-    3 ridge        layered mountain silhouettes    (The experience)
-    4 archipelago  halos around the work islands   (Selected work)
-    5 lattice      a slowly turning geometric web  (My toolkit)
-    6 trails       glowing orbits around the stone (The destination)
-    7 motes        home again
+    1 archipelago  halos around the work islands   (Selected work)
+    2 ridge        layered mountain silhouettes    (The experience)
+    3 lattice      a slowly turning geometric web  (My toolkit)
+    4 trails       glowing orbits around the stone (The destination)
+    5 motes        home again
 
   Between formations particles scatter and reform; fast scrolling
   shakes them loose; they part around the cursor.
@@ -31,11 +29,9 @@ const vertexShader = /* glsl */ `
   uniform float uSize;
   uniform float uVelocity;
   uniform vec2 uMouse;
-  uniform vec3 uColors[8];
+  uniform vec3 uColors[6];
   uniform vec3 uGeoCenter;
 
-  attribute vec3 aTerrain;
-  attribute vec3 aWave;
   attribute vec3 aRidge;
   attribute vec3 aArch;
   attribute vec3 aLattice;
@@ -52,16 +48,6 @@ const vertexShader = /* glsl */ `
     p.y += sin(uTime * 0.35 + phase) * 0.45;
     p.x += cos(uTime * 0.22 + aRand.z * 6.2831) * 0.35;
     p.z += sin(uTime * 0.18 + phase) * 0.25;
-    return p;
-  }
-  vec3 terrain() {
-    vec3 p = aTerrain;
-    p.y += sin(p.x * 0.55 + uTime * 0.8) * 0.22 + cos(p.z * 0.8 + uTime * 0.6) * 0.16;
-    return p;
-  }
-  vec3 waves() {
-    vec3 p = aWave;
-    p.y += sin(p.x * 0.65 - uTime * 1.05) * 0.6 + sin(p.z * 1.2 + p.x * 0.35 - uTime * 0.8) * 0.28;
     return p;
   }
   vec3 ridge() {
@@ -93,26 +79,24 @@ const vertexShader = /* glsl */ `
 
   vec3 shapeAt(float i) {
     if (i < 0.5) return motes();
-    if (i < 1.5) return terrain();
-    if (i < 2.5) return waves();
-    if (i < 3.5) return ridge();
-    if (i < 4.5) return arch();
-    if (i < 5.5) return lattice();
-    if (i < 6.5) return trails();
+    if (i < 1.5) return arch();
+    if (i < 2.5) return ridge();
+    if (i < 3.5) return lattice();
+    if (i < 4.5) return trails();
     return motes();
   }
-  vec3 colorAt(float i) { return uColors[int(min(i, 7.0))]; }
+  vec3 colorAt(float i) { return uColors[int(min(i, 5.0))]; }
   float glowAt(float i) {
-    if (i < 0.5 || i > 6.5) return 1.0;      // motes
-    if (i > 3.5 && i < 4.5) return 1.25;     // archipelago halo
-    if (i > 5.5 && i < 6.5) return 1.8;      // golden trails
+    if (i < 0.5 || i > 4.5) return 1.0;      // motes
+    if (i > 0.5 && i < 1.5) return 1.25;     // archipelago halo
+    if (i > 3.5 && i < 4.5) return 1.8;      // golden trails
     return 0.0;
   }
 
   void main() {
-    float m = clamp(uMorph, 0.0, 7.0);
+    float m = clamp(uMorph, 0.0, 5.0);
     float i0 = floor(m);
-    float i1 = min(i0 + 1.0, 7.0);
+    float i1 = min(i0 + 1.0, 5.0);
     float f = m - i0;
     float local = clamp((f - aRand.w * 0.3) / 0.7, 0.0, 1.0);
     float e = local * local * (3.0 - 2.0 * local);
@@ -169,7 +153,7 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-const COLORS = ['#ffffff', '#24594f', '#2f8a84', '#1d3d31', '#fff4df', '#35817a', '#ffc98c', '#ffffff'];
+const COLORS = ['#ffffff', '#fff4df', '#1d3d31', '#35817a', '#ffc98c', '#ffffff'];
 
 export default function Particles({ count, pointSize, tier, animate = true }) {
   const { geometry, material } = useMemo(() => {
@@ -179,15 +163,12 @@ export default function Particles({ count, pointSize, tier, animate = true }) {
     const stops = workStops(tier);
 
     const motes = new Float32Array(count * 3);
-    const terrain = new Float32Array(count * 3);
-    const wave = new Float32Array(count * 3);
     const ridge = new Float32Array(count * 3);
     const arch = new Float32Array(count * 3);
     const lattice = new Float32Array(count * 3);
     const trail = new Float32Array(count * 3);
     const rand = new Float32Array(count * 4);
 
-    const side = Math.ceil(Math.sqrt(count));
     const rScale = ridgeScale(width);
     const golden = Math.PI * (3 - Math.sqrt(5));
 
@@ -197,18 +178,6 @@ export default function Particles({ count, pointSize, tier, animate = true }) {
       motes[i3] = -24 + random() * 48;
       motes[i3 + 1] = 0.6 + random() * 15;
       motes[i3 + 2] = -28 + random() * 40;
-
-      const gx = i % side;
-      const gz = Math.floor(i / side);
-      const tx = (gx / (side - 1) - 0.5) * width + (random() - 0.5) * 0.06;
-      const tz = (gz / (side - 1) - 0.5) * width * 0.7;
-      terrain[i3] = center.x + tx;
-      terrain[i3 + 1] = center.y - 2.4 + fbm(tx * 0.22 + 3, 0, tz * 0.22, 4) * 3.4;
-      terrain[i3 + 2] = center.z + tz;
-
-      wave[i3] = center.x + (random() - 0.5) * width * 1.5;
-      wave[i3 + 1] = center.y - 0.8;
-      wave[i3 + 2] = center.z + (random() - 0.5) * 8;
 
       const layer = Math.floor(random() * 3);
       const rx = (random() - 0.5) * width * 1.35;
@@ -254,8 +223,6 @@ export default function Particles({ count, pointSize, tier, animate = true }) {
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(motes, 3));
-    geo.setAttribute('aTerrain', new THREE.BufferAttribute(terrain, 3));
-    geo.setAttribute('aWave', new THREE.BufferAttribute(wave, 3));
     geo.setAttribute('aRidge', new THREE.BufferAttribute(ridge, 3));
     geo.setAttribute('aArch', new THREE.BufferAttribute(arch, 3));
     geo.setAttribute('aLattice', new THREE.BufferAttribute(lattice, 3));

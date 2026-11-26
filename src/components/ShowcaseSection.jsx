@@ -90,6 +90,7 @@ const ShowcaseSection = memo(function ShowcaseSection({ onOpenProject }) {
   return (
     <div ref={wrapRef} className="relative" style={{ height: `${TOTAL * 100 + 100}vh` }}>
       <section
+        data-nav-theme="light"
         className="sticky top-0 h-[100svh] w-full select-none overflow-hidden"
         aria-label="Selected work"
       >
@@ -103,8 +104,8 @@ const ShowcaseSection = memo(function ShowcaseSection({ onOpenProject }) {
         `}</style>
 
         {/* HUD */}
-        <div className="caption-6 pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between px-6 pt-24 text-forest-700 md:px-12">
-          <span className="font-semibold text-forest">04 · Selected work</span>
+        <div className="caption-6 pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between px-6 pt-8 text-forest-700 md:px-12">
+          <span className="font-semibold text-forest">03 · Selected work</span>
           <span className="hidden max-w-[320px] text-center normal-case tracking-[0.04em] md:block">
             Four destinations in the archipelago, each app shipped and live.
           </span>
@@ -177,7 +178,7 @@ const ShowcaseSection = memo(function ShowcaseSection({ onOpenProject }) {
         </div>
 
         {/* Rail: progress + thumbnails */}
-        <div className="absolute bottom-14 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 md:bottom-auto md:left-auto md:right-6 md:top-1/2 md:-translate-y-1/2 md:translate-x-0">
+        <div className="absolute left-1/2 top-36 z-20 flex -translate-x-1/2 items-center gap-3 md:left-auto md:right-6 md:top-1/2 md:-translate-y-1/2 md:translate-x-0">
           <div className="hidden h-40 w-px overflow-hidden rounded-full bg-forest/20 md:block" aria-hidden="true">
             <div ref={progressFillRef} className="h-full w-full origin-top bg-forest" style={{ transform: 'scaleY(0)' }} />
           </div>
@@ -202,7 +203,7 @@ const ShowcaseSection = memo(function ShowcaseSection({ onOpenProject }) {
         </div>
 
         {/* Bottom HUD */}
-        <div className="caption-6 pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden items-end justify-between px-6 pb-6 text-forest-700 md:flex md:px-12">
+        <div className="caption-6 pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden items-end justify-between px-6 pb-10 text-forest-700 lg:flex lg:px-12">
           <span>Scroll to fly between islands</span>
           <span>{project.category}</span>
         </div>

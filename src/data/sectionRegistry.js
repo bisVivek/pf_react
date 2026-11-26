@@ -25,8 +25,8 @@ export const SECTION_REGISTRY = [
   },
   {
     id: 'scroll_to_about',
-    label: '02 The journey / About',
-    elementId: 'journey-section',
+    label: '02 About',
+    elementId: 'about-section',
     synonyms: [
       'about', 'tentang', 'profil', 'profile', 'bio', 'biography', 'journey', 'story',
       'siapa', 'who', 'diri', 'perkenalan', 'introduce', 'yourself',
@@ -36,7 +36,7 @@ export const SECTION_REGISTRY = [
   },
   {
     id: 'scroll_to_experience',
-    label: '03 The experience / Career trail',
+    label: '04 The experience / Career trail',
     elementId: 'experience-section',
     synonyms: [
       'experience', 'pengalaman', 'karir', 'career', 'kerja', 'work history',
@@ -46,7 +46,7 @@ export const SECTION_REGISTRY = [
   },
   {
     id: 'scroll_to_projects',
-    label: '04 Selected work / Projects',
+    label: '03 Selected work / Projects',
     elementId: 'project-section',
     synonyms: [
       'project', 'projek', 'proyek', 'portfolio', 'karya', 'work', 'selected work',

@@ -4,7 +4,7 @@ import Preloader from '../components/Preloader';
 import Cursor from '../components/Cursor';
 import SiteNav from '../components/SiteNav';
 import HeroSection from '../components/HeroSection';
-import JourneySection from '../components/JourneySection';
+import AboutSequence from '../components/AboutSequence';
 import ExperienceTrail from '../components/ExperienceTrail';
 import ToolkitSection from '../components/ToolkitSection';
 import DestinationSection from '../components/DestinationSection';
@@ -22,8 +22,8 @@ const WorldCanvas = lazy(() => import('../three/WorldCanvas'));
 
 /*
   The journey, in six chapters over one fixed WebGL world:
-  01 beginning · 02 journey · 03 experience · 04 selected work
-  05 toolkit · 06 destination
+  01 beginning · 02 about (pinned story card) · 03 selected work
+  04 experience · 05 toolkit · 06 destination
 */
 export default function Home() {
   const navigate = useNavigate();
@@ -78,11 +78,11 @@ export default function Home() {
 
       <main id="main-content" className="relative z-10">
         <HeroSection isRevealed={!isLoading} />
-        <JourneySection />
-        <ExperienceTrail />
+        <AboutSequence />
         <div id="project-section" ref={galleryRef} className="relative">
           <ShowcaseSection onOpenProject={handleOpenProject} />
         </div>
+        <ExperienceTrail />
         <ToolkitSection />
         <DestinationSection />
       </main>
