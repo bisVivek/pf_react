@@ -8,10 +8,16 @@ import { PROJECT_META } from '../data/projectMeta';
 
 /*
   01 · The beginning
-  A pinned HUD over the monolith scene. Scrolling pushes the camera in
-  toward the stone: the HUD steps aside, the nav bar gives way to a
-  "Keep scrolling" cue, then the title blurs out and the frame falls
-  to black, handing over to the About story.
+  A pinned HUD over the monolith scene. Scrolling pushes the camera
+  toward the glowing doorway at the stone's foot: the HUD steps aside,
+  the nav bar gives way to a "Keep scrolling" cue, the title dissolves,
+  and a flash of teal light carries the camera into the cave. It
+  travels the glowing tunnel toward its bright exit, then the frame
+  falls to black, handing over to the About story.
+
+  Timeline positions are wrapper progress (0..1). The camera cuts into
+  the cave at journey t 0.28, which is progress ~0.34 here, right at
+  the flash peak.
 */
 
 const META_ROWS = [
@@ -55,12 +61,15 @@ const HeroSection = memo(function HeroSection({ isRevealed = true }) {
             onLeaveBack: () => setNavHidden(false),
           },
         });
-        tl.to('[data-hero-hud]', { opacity: 0, duration: 0.14 }, 0.02)
-          .to('[data-hero-sub]', { opacity: 0, yPercent: -30, duration: 0.18 }, 0.05)
-          .fromTo('[data-keep]', { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.12 }, 0.14)
-          .to('[data-keep]', { opacity: 0, duration: 0.08 }, 0.76)
-          .to('[data-hero-title]', { filter: 'blur(14px)', opacity: 0.35, scale: 1.08, yPercent: -12, duration: 0.24 }, 0.7)
-          .to('[data-hero-black]', { opacity: 1, duration: 0.2 }, 0.8);
+        tl.to('[data-hero-hud]', { opacity: 0, duration: 0.12 }, 0.02)
+          .to('[data-hero-sub]', { opacity: 0, yPercent: -30, duration: 0.15 }, 0.04)
+          .fromTo('[data-keep]', { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.08 }, 0.12)
+          .to('[data-hero-title]', { filter: 'blur(16px)', opacity: 0, scale: 1.12, duration: 0.09 }, 0.25)
+          // Through the doorway: a flash of cave light hides the cut.
+          .fromTo('[data-hero-flash]', { opacity: 0 }, { opacity: 1, duration: 0.065, ease: 'power2.in' }, 0.27)
+          .to('[data-hero-flash]', { opacity: 0, duration: 0.1, ease: 'power2.out' }, 0.355)
+          .to('[data-keep]', { opacity: 0, duration: 0.06 }, 0.86)
+          .to('[data-hero-black]', { opacity: 1, duration: 0.1 }, 0.9);
       }, rootRef);
     });
     return () => {
@@ -76,7 +85,7 @@ const HeroSection = memo(function HeroSection({ isRevealed = true }) {
   const go = (id) => scrollToTarget(document.getElementById(id), 2);
 
   return (
-    <section ref={rootRef} id="hero-section" className="relative" style={{ height: '230vh' }}>
+    <section ref={rootRef} id="hero-section" className="relative" style={{ height: '320vh' }}>
       <header
         data-nav-theme="light"
         className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-6 text-center"
@@ -205,10 +214,21 @@ const HeroSection = memo(function HeroSection({ isRevealed = true }) {
 
         {/* ── "Keep scrolling" takes the nav bar's place during the push ── */}
         <div className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center" aria-hidden="true">
-          <span data-keep className="caption-6 flex items-center gap-3 text-forest opacity-0">
+          <span
+            data-keep
+            className="caption-6 flex items-center gap-3 text-white opacity-0 [text-shadow:0_1px_12px_rgba(5,20,18,0.7)]"
+          >
             Keep scrolling <span className="text-base leading-none">↓</span>
           </span>
         </div>
+
+        {/* ── The doorway's light, briefly filling the frame ── */}
+        <div
+          data-hero-flash
+          className="pointer-events-none absolute inset-0 z-20 opacity-0"
+          style={{ background: 'radial-gradient(circle at 50% 55%, #f2fffc 0%, #9ff6e8 30%, #2bb3a3 70%, #0e5a53 100%)' }}
+          aria-hidden="true"
+        />
 
         {/* ── Fall to black, handing over to the About stage ── */}
         <div data-hero-black className="pointer-events-none absolute inset-0 z-30 bg-[#050807] opacity-0" aria-hidden="true" />

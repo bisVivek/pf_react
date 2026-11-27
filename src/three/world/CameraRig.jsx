@@ -4,6 +4,23 @@ import * as THREE from 'three';
 import { journey, piecewise } from '../journey';
 import { atmo, updateAtmosphere } from '../atmosphere';
 import { workStops } from '../formation';
+import { CAVE_CUT_IN, CAVE_CUT_OUT, caveCameraKeys } from '../cave';
+import { findDoorway } from './CaveEntrance';
+
+const CAVE_FOG = new THREE.Color('#062a27');
+
+/* Which leg of the journey a position belongs to: 0 world, 1 cave, 2 world again. */
+const legOf = (t) => (t < CAVE_CUT_IN ? 0 : t < CAVE_CUT_OUT ? 1 : 2);
+
+function buildLeg(keys) {
+  return {
+    from: keys[0].t,
+    to: keys[keys.length - 1].t,
+    pos: new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.pos)), false, 'catmullrom', 0.3),
+    look: new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.look)), false, 'catmullrom', 0.3),
+    map: keys.map((k, i) => [k.t, i / (keys.length - 1)]),
+  };
+}
 
 /*
   Scroll linked cinematic camera. Keyframes are tagged with a journey
@@ -41,12 +58,21 @@ export default function CameraRig({ tier, animate = true }) {
     const stops = workStops(tier);
 
     const first = stops[0];
+    const door = findDoorway();
 
-    /* [t, position, look] — chapters start at whole numbers. */
+    /* Leg 0 · the hero push toward the glowing doorway. */
+    const hero = [
+      { t: 0.0, pos: [0, 2.3, 19.5], look: [0, 4.4, 0] }, //              01 at the water, facing the stone
+      { t: 0.14, pos: [0, 1.7, 12], look: [0, 2.2, 0] },
+      { t: CAVE_CUT_IN, pos: [0, door.y, door.z + 1.4], look: [0, door.y, door.z] }, // into the light
+    ];
+
+    /* Leg 1 · through the cave, toward its bright exit. */
+    const cave = caveCameraKeys();
+
+    /* Leg 2 · [t, position, look] — chapters start at whole numbers. */
     const keys = [
-      { t: 0.0, pos: [0, 2.3, 19.5], look: [0, 4.4, 0] }, //            01 at the water, facing the stone
-      { t: 0.72, pos: [0, 3.6, 8.2], look: [0, 5.6, 0] }, //            push in toward the stone, then black
-      { t: 1.0, pos: [0, 4.4, 6.4], look: [0, 6.0, 0] }, //             02 about: canvas hidden behind the story
+      { t: CAVE_CUT_OUT, pos: [0, 4.4, 6.4], look: [0, 6.0, 0] }, //   02 about: canvas hidden behind the story
       {
         t: 1.95, //                                                    arrive at the first island while hidden
         pos: first.camera.clone().add(new THREE.Vector3(0, 0.6, 0)).toArray(),
@@ -61,9 +87,7 @@ export default function CameraRig({ tier, animate = true }) {
     ];
 
     return {
-      pos: new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.pos)), false, 'catmullrom', 0.3),
-      look: new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.look)), false, 'catmullrom', 0.3),
-      map: keys.map((k, i) => [k.t, i / (keys.length - 1)]),
+      legs: [buildLeg(hero), buildLeg(cave), buildLeg(keys)],
       baseFov: camera.fov,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,9 +103,20 @@ export default function CameraRig({ tier, animate = true }) {
       s.lastT = journey.t;
     }
 
+    // Crossing a cut (into or out of the cave) happens instantly, never as a flight through rock.
+    let cut = false;
+    if (legOf(journey.t) !== legOf(s.t)) {
+      s.t = journey.t;
+      s.lastT = journey.t;
+      cut = true;
+    }
+
     const follow = animate ? 1 - Math.exp(-dt * 2.6) : 1;
     s.t += (journey.t - s.t) * follow;
     journey.smoothT = s.t;
+    const legIndex = legOf(s.t);
+    const leg = path.legs[legIndex];
+    const inCave = legIndex === 1;
 
     /* Smoothed scroll speed, normalized to roughly 0..1. */
     const rawSpeed = Math.abs(s.t - s.lastT) / Math.max(dt, 0.001);
@@ -99,9 +134,9 @@ export default function CameraRig({ tier, animate = true }) {
     }
     const introEase = 1 - (1 - intro) ** 3;
 
-    const u = piecewise(s.t, path.map);
-    path.pos.getPoint(u, scratch.pos);
-    path.look.getPoint(u, scratch.look);
+    const u = piecewise(THREE.MathUtils.clamp(s.t, leg.from, leg.to), leg.map);
+    leg.pos.getPoint(u, scratch.pos);
+    leg.look.getPoint(u, scratch.look);
 
     if (animate) {
       const time = frame.clock.elapsedTime;
@@ -116,17 +151,16 @@ export default function CameraRig({ tier, animate = true }) {
     camera.lookAt(scratch.lookNow);
 
     /* Bank into lateral motion. */
-    const vx = (camera.position.x - s.prevX) / Math.max(dt, 0.001);
-    const vz = (camera.position.z - s.prevZ) / Math.max(dt, 0.001);
+    const vx = cut ? 0 : (camera.position.x - s.prevX) / Math.max(dt, 0.001);
     s.prevX = camera.position.x;
     s.prevZ = camera.position.z;
     const lateral = THREE.MathUtils.clamp((vx * Math.cos(camera.rotation.y) || 0) * 0.012, -0.09, 0.09);
     s.bank += ((animate ? lateral : 0) - s.bank) * (1 - Math.exp(-dt * 2.5));
     camera.rotateZ(s.bank);
-    void vz;
 
-    /* Lens breathing: wider during fast flight, settles when holding. */
-    const targetFov = path.baseFov * (1 + Math.min(journey.velocity, 1) * 0.07) + (1 - introEase) * 6;
+    /* Lens breathing: wider during fast flight, wider still inside the cave. */
+    const targetFov =
+      path.baseFov * (inCave ? 1.14 : 1) * (1 + Math.min(journey.velocity, 1) * 0.07) + (1 - introEase) * 6;
     if (Math.abs(targetFov - s.fov) > 0.01) {
       s.fov = s.fov ? s.fov + (targetFov - s.fov) * (1 - Math.exp(-dt * 3)) : targetFov;
       camera.fov = s.fov;
@@ -136,12 +170,18 @@ export default function CameraRig({ tier, animate = true }) {
     /* Atmosphere, fog and background follow the journey. */
     updateAtmosphere(s.t);
     if (scene.fog) {
-      const mistPull = atmo.mist * 10;
-      scene.fog.near = FOG_START.near + (FOG_END.near - FOG_START.near) * introEase - mistPull * 0.4;
-      scene.fog.far = FOG_START.far + (FOG_END.far - FOG_START.far) * introEase - mistPull * 2.2;
-      scene.fog.color.copy(atmo.horizon);
+      if (inCave) {
+        scene.fog.near = 3;
+        scene.fog.far = 34;
+        scene.fog.color.copy(CAVE_FOG);
+      } else {
+        const mistPull = atmo.mist * 10;
+        scene.fog.near = FOG_START.near + (FOG_END.near - FOG_START.near) * introEase - mistPull * 0.4;
+        scene.fog.far = FOG_START.far + (FOG_END.far - FOG_START.far) * introEase - mistPull * 2.2;
+        scene.fog.color.copy(atmo.horizon);
+      }
     }
-    if (scene.background?.isColor) scene.background.copy(atmo.horizon);
+    if (scene.background?.isColor) scene.background.copy(inCave ? CAVE_FOG : atmo.horizon);
   }, -2);
 
   return null;

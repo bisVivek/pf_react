@@ -124,7 +124,8 @@ export default function Landscape({ settings, shadows = false }) {
         shade: random(),
       };
     });
-    return [...ring, ...outliers];
+    // Keep the approach to the cave doorway clear.
+    return [...ring, ...outliers].filter((b) => !(b.z > 1 && Math.abs(b.x) < 1.9));
   }, []);
 
   const lilies = useMemo(() => {

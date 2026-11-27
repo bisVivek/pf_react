@@ -13,6 +13,8 @@ import { Birds, Fish } from './world/Fauna';
 import Particles from './world/Particles';
 import CameraRig from './world/CameraRig';
 import LightRig from './world/LightRig';
+import CaveEntrance from './world/CaveEntrance';
+import Cave from './world/Cave';
 
 /* Hands the canvas' invalidate() to the DOM and reports the first rendered frame. */
 function Bridge() {
@@ -43,6 +45,8 @@ function World({ settings, tier, animate, shadows }) {
       <Sky />
       <Water animate={animate} />
       <Landscape settings={settings} shadows={shadows} />
+      <CaveEntrance animate={animate} />
+      <Cave tier={tier} animate={animate} />
       <FloatingIslands tier={tier} animate={animate} />
       <Clouds count={settings.clouds} animate={animate} />
       <Fish animate={animate} />
